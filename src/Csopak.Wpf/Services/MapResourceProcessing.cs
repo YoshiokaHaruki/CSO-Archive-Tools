@@ -21,7 +21,7 @@ public sealed class MapResourcePlan(string mapPath, string gameRoot, string name
     public List<string> ResourcePathErrors { get; } = [];
 }
 
-/// <summary>Анализ явных зависимостей GoldSrc без изменения исходных архивов.</summary>
+/// <summary>Finds explicit GoldSrc dependencies without modifying the source archives.</summary>
 public sealed class MapResourceProcessing
 {
     private sealed class ForwardProgress<T>(Action<T> report) : IProgress<T>
@@ -58,7 +58,7 @@ public sealed class MapResourceProcessing
             var archive = snapshot;
             if (archive.Resources.Count == 0)
             {
-                // Главное окно может ещё индексировать остальные архивы в фоне.
+                // The main window may still be indexing other archives in the background.
                 try
                 {
                     var info = new FileInfo(archive.Path);
@@ -244,8 +244,8 @@ public sealed class MapResourceProcessing
                         updates?.Report(new($"{context} • Reading dependencies", item.Path, scanned++, wave.Count));
                         try
                         {
-                            // Обрабатывать модель по исходному логическому пути: он нужен каталогу JSON.
-                            // Копия в разделе карты создаётся после конвертации/восстановления.
+                            // Process the model at its original logical path so the JSON catalog can match it.
+                            // Copy it into the map folder after conversion and texture restoration.
                             string workingPath = item.Source is null ? item.Target : SafeFile(destination, item.Source.FullPath);
                             if (!File.Exists(workingPath)) throw new FileNotFoundException("Resource was not extracted.");
                             CheckLinks(workingPath);
@@ -266,7 +266,7 @@ public sealed class MapResourceProcessing
     {
         if (!index.TryGetValue(path, out var matches))
         {
-            // Некоторые BSP ссылаются на ambience/shelter, хотя архив хранит sound/shelter.
+            // Some BSP files reference ambience/shelter while the archive uses sound/shelter.
             const string ambience = "sound/ambience/";
             if (!path.StartsWith(ambience, StringComparison.OrdinalIgnoreCase) ||
                 !index.TryGetValue("sound/" + path[ambience.Length..], out matches)) return null;
@@ -423,7 +423,7 @@ public sealed class MapResourceProcessing
                 updates?.Report(new("Building map pack", file.Key, packed++, plan.Files.Count));
                 if (File.Exists(file.Value)) CopyNew(file.Value, SafeFile(temporary, file.Key), cancellation);
             }
-            // Существующий пользовательский RES не меняется; в новом паке список строится заново.
+            // Preserve the user's existing RES file and generate a fresh list for the new pack.
             if (options.GenerateRes)
                 File.WriteAllText(SafeFile(temporary, $"maps/{plan.Name}.res"), string.Join("\r\n", listed) + "\r\n", new UTF8Encoding(false));
             string report = "# " + plan.Name + "\n\n" +
@@ -443,7 +443,7 @@ public sealed class MapResourceProcessing
         finally { if (Directory.Exists(temporary)) Directory.Delete(temporary, true); }
     }
 
-    /// <summary>Удалять только собственные дубликаты после завершения всех паков: общие ресурсы могут понадобиться карте без готового пака.</summary>
+    /// <summary>Remove only duplicates created by the app after all packs finish. Maps without a completed pack may still need shared resources.</summary>
     public void CleanupPackedFiles(IReadOnlyList<MapResourcePlan> plans, CancellationToken cancellation,
         IProgress<WorkProgress>? updates = null)
     {
@@ -599,7 +599,7 @@ public sealed class MapResourceProcessing
                 }
                 else if (value.Length > 0 && !value.StartsWith('*'))
                 {
-                    // Полные значения поддерживают пробелы; прочие пути — только явные ссылки.
+                    // Allow spaces in whole values. For embedded paths, accept only explicit references.
                     if (new[] { ".mdl", ".spr", ".wav", ".mp3", ".tga", ".bmp", ".dds" }.Contains(Path.GetExtension(value), StringComparer.OrdinalIgnoreCase))
                         yield return SoundPath(value);
                     else foreach (Match match in Resource.Matches(value)) yield return SoundPath(match.Groups[1].Value);
@@ -663,7 +663,7 @@ public sealed class MapResourceProcessing
         else if (ext == ".mdl")
         {
             byte[] data = ReadBounded(file);
-            // В v20/v21 шифруются буферы геометрии/текстур, таблицы зависимостей остаются открытыми.
+            // In v20/v21, geometry and texture buffers are encrypted but dependency tables remain readable.
             if (data.Length < 244 || Encoding.ASCII.GetString(data, 0, 4) != "IDST" || I32(data, 4) is not (10 or 20 or 21)) yield break;
             if (I32(data, 180) == 0) yield return (relative[..^4] + "T.mdl", true);
             int groups = I32(data, 172), groupOffset = I32(data, 176);

@@ -8,7 +8,7 @@ public enum TextureCleanupMode { Ask, Yes, No }
 [JsonConverter(typeof(JsonStringEnumConverter<DdsOutputFormat>))]
 public enum DdsOutputFormat { Bmp, Tga, BmpAndTga }
 
-/// <summary>Настройки постобработки извлечённых моделей: разделение, текстуры и флаги.</summary>
+/// <summary>Controls geometry splitting, texture restoration and flags for extracted models.</summary>
 public sealed class ModelProcessingSettings
 {
     [JsonPropertyName("assignAdditiveFlags")]

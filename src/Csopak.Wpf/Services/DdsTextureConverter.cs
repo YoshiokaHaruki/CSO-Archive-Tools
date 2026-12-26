@@ -93,7 +93,7 @@ public static class DdsTextureConverter
                 };
             }
 
-            // Декодируем только основной уровень. Даже 4×2 требует целого блока.
+            // Decode only the top mip level. Even a 4×2 image occupies a full block.
             int blockBytes = format is CompressionFormat.Bc1WithAlpha or CompressionFormat.Bc4 ? 8 : 16;
             int size = checked(((width + 3) / 4) * ((height + 3) / 4) * blockBytes);
             if (data.Length - offset < size)
@@ -108,7 +108,7 @@ public static class DdsTextureConverter
                 var color = colors[i];
                 if (format == CompressionFormat.Bc5)
                 {
-                    // Карты нормалей хранят X и Y. Восстанавливаем положительную Z в синем канале.
+                    // Normal maps store X and Y. Reconstruct positive Z in the blue channel.
                     double x = color.r / 127.5 - 1, y = color.g / 127.5 - 1;
                     color.b = (byte)Math.Round((Math.Sqrt(Math.Max(0, 1 - x * x - y * y)) + 1) * 127.5);
                 }

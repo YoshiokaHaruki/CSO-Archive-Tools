@@ -2,7 +2,7 @@ namespace Csopak.Wpf.Services;
 
 internal static class IndexedPalette
 {
-    private const int HistogramBins = 1 << 15; // По 5 бит на канал; средние цвета сохраняют 8-битную точность.
+    private const int HistogramBins = 1 << 15; // Use 5 bits per channel for bins and retain 8-bit precision for color averages.
     private readonly record struct ColorPoint(byte R, byte G, byte B, long Weight);
 
     internal sealed class Histogram
@@ -114,7 +114,7 @@ internal static class IndexedPalette
             regions.Add(ordered.GetRange(cut, ordered.Count - cut));
         }
         var palette = new (byte R, byte G, byte B)[256];
-        int slot = 1; // Нулевой индекс всегда содержит точный чёрный фон.
+        int slot = 1; // Index zero always holds pure black for the background.
         foreach (var region in regions)
         {
             long weight = region.Sum(p => p.Weight);

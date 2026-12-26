@@ -7,7 +7,7 @@ namespace Csopak.Wpf.Services;
 
 public sealed record ModelSplitResult(bool Changed, int SplitModels, int Parts);
 
-/// <summary>Разделяет геометрию v10 на совместно отрисовываемые части без перекомпиляции анимаций.</summary>
+/// <summary>Splits v10 geometry into parts that render together without recompiling animations.</summary>
 public static class GoldSrcModelSplitter
 {
     private const int Limit = 2048;
@@ -56,8 +56,8 @@ public static class GoldSrcModelSplitter
             int layers = variants.Max(v => v.Count);
             for (int layer = 0; layer < layers; layer++)
             {
-                // Все новые части используют тот же селектор исходного варианта, поэтому рисуются вместе.
-                // Для обычного $body nummodels=1 — новые части не добавляют переключаемых состояний.
+                // All parts share the original variant selector so they render together.
+                // For a standard $body, nummodels=1, so splitting adds no selectable variants.
                 outputBodies.Add(new(body.Offset, layer, variants.Select(v => layer < v.Count
                     ? v[layer] : new Part(v[0].SourceModel, Array.Empty<Triangle>())).ToArray()));
             }
@@ -71,7 +71,7 @@ public static class GoldSrcModelSplitter
         Align(stream);
         int bodyTable = Position(stream);
         Reserve(stream, checked(outputBodies.Count * 76));
-        // SDK также обходит модели подряд сразу за таблицей bodyparts, не только по modelindex.
+        // The SDK also walks models sequentially after the bodypart table without using modelindex.
         int modelTable = Position(stream);
         Reserve(stream, checked(outputBodies.Sum(b => b.Models.Count) * 112));
         int nextModel = modelTable;
@@ -143,7 +143,7 @@ public static class GoldSrcModelSplitter
                 normals.Add((triangle.Mesh, corner.Normal));
             }
         }
-        // Удаление неиспользуемых вершин тоже исправляет лимит без потери треугольников.
+        // Removing unused vertices can bring the mesh under the limit without dropping triangles.
         if (triangles.Count > 0 || parts.Count == 0) parts.Add(new(model.Offset, triangles));
         return parts;
     }
@@ -161,7 +161,7 @@ public static class GoldSrcModelSplitter
         string stem = part.Triangles!.Count == 0 ? "blank" : ModelNameStem(source, part.SourceModel);
         stem = new string(stem.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()).TrimEnd(' ', '.');
         if (stem.Length == 0) stem = "model";
-        // Декомпиляторы распознают имя, начинающееся с blank, как пустую часть.
+        // Decompilers treat names starting with "blank" as empty parts.
         if (part.Triangles.Count > 0 && stem.StartsWith("blank", StringComparison.OrdinalIgnoreCase)) stem = "model_" + stem;
         for (int attempt = 0; ; attempt++)
         {
@@ -218,7 +218,7 @@ public static class GoldSrcModelSplitter
             normalStart += normalCount;
             foreach (var triangle in mesh)
             {
-                // Независимые strips по три вершины сохраняют порядок, UV и ориентацию треугольников.
+                // Separate three-vertex strips preserve triangle order, UVs and winding.
                 writer.Write((short)3);
                 foreach (var corner in new[] { triangle.A, triangle.B, triangle.C })
                 {
@@ -300,7 +300,7 @@ public static class GoldSrcModelSplitter
         var result = new HashSet<int>();
         foreach (var (mesh, a, b, c) in triangles)
         {
-            // Повторный индекс вершины даёт треугольник нулевой площади при любой анимации.
+            // A repeated vertex index produces a zero-area triangle in every animation pose.
             if (a.Vertex == b.Vertex || b.Vertex == c.Vertex || c.Vertex == a.Vertex) continue;
             result.Add(a.Normal);
             result.Add(b.Normal);

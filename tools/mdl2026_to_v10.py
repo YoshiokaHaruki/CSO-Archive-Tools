@@ -152,8 +152,8 @@ class SrcBodypart:
 
 
 def read_submeshes(d, offset, count, indices, skin_refs):
-    # Встречаются как плотные тройки uint32, так и записи с выравниванием.
-    # Сохраняем прежний формат, только если корректны все его записи.
+    # Records can be tightly packed uint32 triples or padded for alignment.
+    # Keep the original layout only if all its records are valid.
     need(d, offset, count * 12, "submesh table")
     for stride in (16, 12):
         if offset + count * stride > len(d):
@@ -302,7 +302,7 @@ def convert_textures(d, h, opts, log):
     out = []
     for i, t in enumerate(read_src_textures(d, h)):
         if (t["fmt"], t["w"], t["h"], t["size"]) == (0, 4, 1, 772):
-            # Заглушка уже содержит четыре индекса и RGB-палитру, без сжатия BC7.
+            # The placeholder already contains four indices and an RGB palette without BC7 compression.
             need(d, t["off"], 772, "placeholder")
             data = d[t["off"]:t["off"] + 772]
             name = t["name"]
@@ -437,7 +437,7 @@ def _unique_in_order(rows):
 
 
 def uv_dimensions(name, width, height):
-    # Индексы UV в v10 измеряются в пикселях будущей текстуры, а не заглушки.
+    # Measure v10 UVs in pixels of the restored texture rather than the placeholder.
     prefix = name[1:7]
     if (width, height) == (4, 1) and name.startswith("#") and len(name) > 7 and prefix.isascii() and prefix.isdigit():
         w, h = int(prefix[:3]), int(prefix[3:])
@@ -490,8 +490,8 @@ def convert_model(d, sm, bind, numbones, skin_to_tex, tex_dims, stats, log):
     P32, N32 = Pl.astype("<f4"), Nl.astype("<f4")
     vfirst, vid = _unique_in_order(np.column_stack([P32.view("<u4"), DOM.astype("<u4")]))
     out.verts, out.vbones = P32[vfirst], DOM[vfirst].astype(np.uint8)
-    # GoldSrc обрабатывает последовательные диапазоны нормалей каждого меша.
-    # Общие нормали разных материалов должны иметь отдельные индексы.
+    # GoldSrc expects a contiguous range of normals for each mesh.
+    # Normals shared across materials need separate indices.
     normal_rows = np.column_stack([N32.view("<u4"), DOM.astype("<u4")])
     normal_indices = []
     normal_base = 0
@@ -520,7 +520,7 @@ def convert_model(d, sm, bind, numbones, skin_to_tex, tex_dims, stats, log):
         tris = cid.reshape(-1, 3)
         regular = (tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])
         strips = build_strips(tris[regular])
-        # Повторные углы сохраняем отдельными командами без неоднозначного продолжения полосы.
+        # Emit repeated corners as separate commands to avoid ambiguous strip continuation.
         strips.extend(tris[~regular].tolist())
         parts = []
         for st in strips:
@@ -835,7 +835,7 @@ def _match_triangles(ep, es, gp, gs, cell=0.02):
         out = []
         for row in rows.tolist():
             c = [tuple(x) for x in row]
-            # При совпадении двух углов важен весь цикл, а не только первый минимум.
+            # When two corners match, compare the full cycle instead of taking the first minimum.
             out.append(min(tuple(c[i:] + c[:i]) for i in range(3)))
         return out
 

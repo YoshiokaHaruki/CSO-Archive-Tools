@@ -190,8 +190,8 @@ public static class CsoModelDecryptor
 
     private static void TransformVertexBlocks(IceCipher cipher, byte[] data, int offset, int length, CancellationToken cancellation)
     {
-        // За вершинами могут сразу идти нормали и меши. Не дополняем
-        // последний блок байтами из соседних таблиц.
+        // Normals and meshes may immediately follow the vertices. Never pad
+        // the final block with bytes from adjacent tables.
         int end = offset + (length & ~7);
         for (int pos = offset; pos < end;)
         {

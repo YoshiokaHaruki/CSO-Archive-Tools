@@ -30,8 +30,8 @@ public static class GoldSrcTextureProcessor
             .ToDictionary(group => group.Key, group => group.ToDictionary(pair => pair.Key, pair => pair.Value));
     }
 
-    // Таблица и диапазоны текстур уже проверены конвертером. Сверяем весь блок
-    // вместе с исходной палитрой, чтобы не менять исправные и пользовательские скины.
+    // The converter already validated the texture table and ranges. Match the entire block,
+    // including the original palette, to leave valid textures and custom skins untouched.
     internal static int RestoreKnownPalettes(byte[] data, CancellationToken cancellation)
     {
         int count = Read(data, 180), table = Read(data, 184), restored = 0;
@@ -54,13 +54,13 @@ public static class GoldSrcTextureProcessor
 
     internal static bool RepairScarPalette(Span<byte> texture, int width, int height)
     {
-        // У обеих SCAR совпадают пиксели и повреждённая палитра. Проверяем весь
-        // блок, чтобы не перекрасить другую версию или пользовательский скин.
+        // Both SCAR models share the same pixels and damaged palette. Check the whole
+        // block to avoid recoloring another variant or a custom skin.
         if (width != 252 || height != 253 || texture.Length != width * height + 768) return false;
         const string damaged = "0756A94659E0DB0D019699718ECBD2C5B1F16E95161F63B8206CF0EC0BC2F26A";
         if (Convert.ToHexString(SHA256.HashData(texture)) != damaged) return false;
 
-        // Цвета 252–254 сверены с CSO_Scar.bmp из обеих моделей v10 в dstrike.nar.
+        // Colors 252–254 match CSO_Scar.bmp in both v10 models from dstrike.nar.
         texture[^12..^9].Fill(10);
         texture[^9..^6].Fill(6);
         texture[^6..^3].Fill(2);
@@ -117,7 +117,7 @@ public static class GoldSrcTextureProcessor
         for (int p = skinTable; p < skinTable + skinBytes; p += 2)
             if (BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(p, 2)) >= count)
                 throw new InvalidDataException("Invalid model skin reference.");
-        // У моделей с внешним файлом T.mdl нет собственной таблицы материалов.
+        // Models with an external T.mdl file have no embedded material table.
         if (count == 0 && table == 0 && refs == 0 && families == 0 && skinTable == 0)
             return result;
         ValidateGeometry(data, table, count * 80);
@@ -191,7 +191,7 @@ public static class GoldSrcTextureProcessor
         var records = ReadTextures(source);
         var map = new Dictionary<string, string>(replacements, StringComparer.OrdinalIgnoreCase);
         using var output = new MemoryStream();
-        // Сохраняем весь исходный файл: геометрия, UV и неизвестные секции не перемещаются.
+        // Keep the original file intact so geometry, UVs and unknown sections retain their offsets.
         output.Write(source);
         int replaced = 0, missing = 0, assigned = 0;
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -232,7 +232,7 @@ public static class GoldSrcTextureProcessor
         Write(result, 72, result.Length);
         result = RepackTexturePayloads(result);
         ReadTextures(result);
-        // Все байты вне заголовка длины и таблицы текстур обязаны остаться прежними.
+        // Only the file length field and the texture table may change within the original data.
         int table = Read(source, 184), tableEnd = checked(table + records.Count * 80);
         for (int p = 0; p < source.Length; p++)
             if (!(p >= 72 && p < 76) && !(p >= 188 && p < 192) && !(p >= table && p < tableEnd) && source[p] != result[p])
@@ -270,8 +270,8 @@ public static class GoldSrcTextureProcessor
         }
         byte[] result = new byte[checked((int)length)];
         data.CopyTo(result, 0);
-        // OpenGL кэширует только префикс до texturedataindex; Software читает payload подряд.
-        // Поэтому все служебные секции остаются перед границей, а все текстуры собираются после неё.
+        // OpenGL caches the bytes before texturedataindex. The software renderer reads textures sequentially.
+        // Keep all metadata before that boundary and pack the texture data after it.
         int cursor = textureStart;
         for (int i = 0; i < count; i++)
         {
@@ -288,7 +288,7 @@ public static class GoldSrcTextureProcessor
 
     private static bool HasSizePrefix(string name)
     {
-        // В CSO ширина и высота занимают по три цифры. Само имя тоже может начинаться с цифр.
+        // CSO uses three digits each for width and height. The name itself may start with digits.
         return name.Length > 7 && name[0] == '#' && name.AsSpan(1, 6).IndexOfAnyExceptInRange('0', '9') < 0 &&
             !name.AsSpan(1, 3).SequenceEqual("000") && !name.AsSpan(4, 3).SequenceEqual("000");
     }
@@ -327,7 +327,7 @@ public static class GoldSrcTextureProcessor
                 histogram.Add(bgra[i + 2], bgra[i + 1], bgra[i]);
         }
         var palette = IndexedPalette.BuildPalette(histogram, masked ? 254 : 255);
-        // Индекс 255 у маскированных текстур зарезервирован для прозрачности.
+        // Masked textures reserve index 255 for transparency.
         var search = new IndexedPalette.PaletteSearch(masked ? palette[..255] : palette);
         int count = checked(width * height);
         byte[] payload = new byte[count + 768];

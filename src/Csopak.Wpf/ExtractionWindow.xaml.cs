@@ -84,7 +84,7 @@ public partial class ExtractionWindow : Window
 
     private IProgress<T> StageProgress<T>(Action<T> update)
     {
-        // Отложенное сообщение предыдущего прохода не должно перезаписать новый этап.
+        // Ignore delayed progress updates from the previous stage.
         int id = stageId;
         return new Progress<T>(value =>
         {

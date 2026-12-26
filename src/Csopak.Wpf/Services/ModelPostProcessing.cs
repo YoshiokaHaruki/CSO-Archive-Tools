@@ -61,7 +61,7 @@ public sealed class ModelPostProcessing
                     foreach (var texture in textures.Where(t => t.IsPlaceholder))
                     {
                         var mapping = catalogMappings?.SingleOrDefault(m => m.Placeholder.Equals(texture.Name, StringComparison.OrdinalIgnoreCase));
-                        // Новая модель может использовать уже известную текстуру рук. Явный null сохраняем.
+                        // A new model may reuse a known hand texture. Respect explicit null entries.
                         if (mapping is null && texture.Name.StartsWith('#') && catalog.UniqueSource(texture.Name) is { } source)
                         {
                             mapping = new(texture.Name, source);
@@ -95,8 +95,8 @@ public sealed class ModelPostProcessing
             !(name.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase) || DdsTextureConverter.IsDds(name)))
             return source;
 
-        // Старый каталог мог выбрать другую версию BMP из-за приоритета архива.
-        // Сначала проверяем полное имя с размерами в том же каталоге.
+        // Archive priority may have selected a different BMP variant in older catalogs.
+        // First check the same directory for the full name including its dimensions.
         string directory = source[..(source.LastIndexOf('/') + 1)];
         string other = Path.ChangeExtension(name, DdsTextureConverter.IsDds(name) ? ".bmp" : ".dds");
         bool ambiguous = false;
@@ -221,7 +221,7 @@ public sealed class ModelPostProcessing
                 ModelSplitResult splitResult = new(false, 0, 0);
                 try
                 {
-                    // Все этапы меняют только рабочую копию; извлечённый оригинал заменяется один раз.
+                    // Run all stages on a working copy and replace the extracted original only once.
                     File.Copy(item.Path, working, overwrite: false);
                     if (item.SplitModels)
                     {

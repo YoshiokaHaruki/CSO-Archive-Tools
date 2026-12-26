@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Csopak.Wpf.Services;
 
-/// <summary>Декодирование TGA и билинейный ресайз без внешних библиотек.</summary>
+/// <summary>Decodes TGA images and resizes them using bilinear interpolation without external libraries.</summary>
 public static class SkyboxTgaResizer
 {
     public static bool IsSkybox(string path) => path.Replace('\\', '/').Contains("/gfx/env/", StringComparison.OrdinalIgnoreCase)
@@ -69,7 +69,7 @@ public static class SkyboxTgaResizer
         BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(12), (ushort)options.Width);
         BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(14), (ushort)options.Height);
         output[16] = (byte)(channels * 8);
-        // Нижнее начало координат совместимо со стандартным загрузчиком GoldSrc.
+        // The standard GoldSrc loader expects a bottom-left origin.
         output[17] = alpha ? (byte)8 : (byte)0;
         for (int y = 0; y < options.Height; y++)
         {

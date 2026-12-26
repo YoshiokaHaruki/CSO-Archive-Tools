@@ -30,7 +30,7 @@ public sealed class ModelTextureCatalog
         if (name.Equals(placeholder, StringComparison.OrdinalIgnoreCase)) return true;
         if (placeholder.All(c => c < 128) || placeholder.Any(c => c > 255)) return false;
 
-        // В MDL имя сохраняется побайтно через Latin-1, а в пути архива оно уже декодировано.
+        // MDL names preserve raw bytes through Latin-1. Archive paths are already decoded.
         var korean = CodePagesEncodingProvider.Instance.GetEncoding(949, EncoderFallback.ExceptionFallback,
             DecoderFallback.ExceptionFallback);
         if (korean is null) return false;

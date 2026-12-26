@@ -10,8 +10,8 @@ public sealed record SpriteConversionSummary(int Found, int Converted, int Faile
     IReadOnlyList<(string Path, string Error)> Errors);
 
 /// <summary>
-/// Преобразует DDS-кадры v3 в индексированный v2 с общей палитрой всей анимации.
-/// Палитра строится взвешенным median-cut-разделением цветового пространства.
+/// Converts v3 DDS frames to indexed v2 frames with one palette for the entire animation.
+/// Uses weighted median cut to build the palette.
 /// </summary>
 public static class CsoSpriteV3Converter
 {
@@ -157,7 +157,7 @@ public static class CsoSpriteV3Converter
         int g = (int)(rgba[offset + 1] * alpha);
         int b = (int)(rgba[offset + 2] * alpha);
         if (r < 15 && g < 15 && b < 15) r = g = b = 0;
-        // Для индексных режимов воспроизводим сведение RGB к синему ключу по исходной alpha.
+        // In indexed modes, use the original alpha to blend RGB toward the blue color key.
         if (blueKey)
             return ((byte)(r * alpha), (byte)(g * alpha), (byte)(b * alpha + 255 * (1 - alpha)));
         return ((byte)r, (byte)g, (byte)b);
