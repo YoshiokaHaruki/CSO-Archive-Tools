@@ -1,0 +1,346 @@
+<Window x:Class="Csopak.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:icons="clr-namespace:Csopak.Wpf.Services"
+        Title="CSO Archive Tools" Width="1280" Height="800"
+        MinWidth="900" MinHeight="550" ResizeMode="CanResize"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <Style x:Key="ScrollPageButton" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent"/>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="VerticalScrollThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Grip" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3" Margin="2,1"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Grip" Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HorizontalScrollThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Grip" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3" Margin="1,2"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Grip" Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="VerticalScrollBarTemplate" TargetType="ScrollBar">
+            <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                   ViewportSize="{TemplateBinding ViewportSize}">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPageButton}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb><Thumb Style="{StaticResource VerticalScrollThumb}"/></Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPageButton}"/>
+                </Track.IncreaseRepeatButton>
+            </Track>
+        </ControlTemplate>
+        <ControlTemplate x:Key="HorizontalScrollBarTemplate" TargetType="ScrollBar">
+            <Track x:Name="PART_Track" Orientation="Horizontal"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                   ViewportSize="{TemplateBinding ViewportSize}">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollPageButton}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb><Thumb Style="{StaticResource HorizontalScrollThumb}"/></Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollPageButton}"/>
+                </Track.IncreaseRepeatButton>
+            </Track>
+        </ControlTemplate>
+        <Style x:Key="SlimScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="29" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="Button">
+                    <Border x:Name="Shape" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shape" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="Tag" Value="Accent"/></MultiTrigger.Conditions>
+                            <Setter TargetName="Shape" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                        </MultiTrigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Shape" Property="Opacity" Value="0.72" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Shape" Property="Opacity" Value="0.45" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Tag" Value="Accent" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style x:Key="BreadcrumbButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Padding" Value="2,1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ArchiveList" TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ArchiveRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="Margin" Value="5,1" />
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Row" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectionBrush}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ResourceGridCell" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ResourceGrid" TargetType="DataGrid">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="GridLinesVisibility" Value="None" />
+            <Setter Property="RowHeight" Value="30" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="RowBackground" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value><Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                    <Setter Property="Padding" Value="10,8" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                    <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger></Style.Triggers>
+                </Style></Setter.Value>
+            </Setter>
+            <Setter Property="RowStyle">
+                <Setter.Value><Style TargetType="DataGridRow">
+                    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                    <Setter Property="Template">
+                        <Setter.Value><ControlTemplate TargetType="DataGridRow">
+                            <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="4" Margin="5,1">
+                                <DataGridCellsPresenter/>
+                            </Border>
+                        </ControlTemplate></Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></Trigger>
+                    </Style.Triggers>
+                </Style></Setter.Value>
+            </Setter>
+            <Setter Property="CellStyle" Value="{StaticResource ResourceGridCell}" />
+        </Style>
+        <Style x:Key="ResourceValueText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12,8,12,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,9" Padding="0,0,0,8">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ActionButton}" Click="OpenFolder_Click" ToolTip="Choose a folder containing PAK and/or NAR archives">
+                        <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.FolderOpen}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock Text="Open folder"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ActionButton}" Click="OpenPak_Click" ToolTip="Open a Counter-Strike Online .pak or .nar archive.">
+                        <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.Archive}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock Text="Open archive"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ActionButton}" Click="Refresh_Click" ToolTip="Refresh archives and index">
+                        <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.Refresh}" Fill="{DynamicResource MutedBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock Text="Refresh"/></StackPanel>
+                    </Button>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource ActionButton}"
+                        Click="Settings_Click" ToolTip="Theme, file associations and model processing preferences">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{x:Static icons:FluentIcons.Settings}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/>
+                        <TextBlock Text="Settings"/>
+                    </StackPanel>
+                </Button>
+
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid>
+                <TextBox x:Name="SearchBox" Height="30" VerticalContentAlignment="Center" Padding="9,0"
+                         Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                         KeyDown="SearchBox_KeyDown" ToolTip="Search by multiple name parts and extensions across all archives" />
+                <TextBlock Text="Search resources by name or extension" Margin="10,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Text.Length, ElementName=SearchBox}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <Button Grid.Column="1" Style="{StaticResource ActionButton}" Margin="8,0,0,0" Click="Search_Click">
+                <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.Search}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock Text="Search"/></StackPanel>
+            </Button>
+        </Grid>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="ExtractSelectedButton" Style="{StaticResource ActionButton}" Click="ExtractSelected_Click">
+                <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.ExtractSelected}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock Text="Extract selected"/></StackPanel>
+            </Button>
+            <Button x:Name="ExtractCurrentButton" Style="{StaticResource ActionButton}" Click="ExtractCurrent_Click">
+                <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.ExtractCurrent}" Fill="{DynamicResource AccentBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock x:Name="ExtractCurrentLabel" Text="Extract current PAK"/></StackPanel>
+            </Button>
+            <Button x:Name="ExtractAllButton" Style="{StaticResource AccentButton}" Click="ExtractAll_Click">
+                <StackPanel Orientation="Horizontal"><Path Data="{x:Static icons:FluentIcons.ExtractAll}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"/><TextBlock x:Name="ExtractAllLabel" Text="Extract all PAKs"/></StackPanel>
+            </Button>
+        </StackPanel>
+        <Grid Grid.Row="3" Margin="0,0,0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="ArchiveHeading" Text="ARCHIVES" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+            <TextBlock Grid.Column="1" Text="RESOURCES" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="10,0,0,0" />
+        </Grid>
+        <Grid Grid.Row="4"><Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12">
+                        <TextBlock x:Name="ArchiveDetails" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                    </Border>
+                    <ListBox x:Name="ArchiveList" Style="{StaticResource ArchiveList}" ItemContainerStyle="{StaticResource ArchiveRow}"
+                             SelectionChanged="ArchiveList_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" /></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,7">
+                        <ItemsControl x:Name="BreadcrumbList">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Prefix}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                                        <Button Content="{Binding Label}" Tag="{Binding Path}" Click="Breadcrumb_Click"
+                                                Style="{StaticResource BreadcrumbButton}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <DataGrid x:Name="ResourceGrid" Style="{StaticResource ResourceGrid}" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False" CanUserDeleteRows="False"
+                              ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              CanUserReorderColumns="False" MouseDoubleClick="ResourceGrid_MouseDoubleClick" PreviewKeyDown="ResourceGrid_PreviewKeyDown"
+                              Sorting="ResourceGrid_Sorting">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Resource path" Width="*" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="5,0,0,0">
+                                        <Path Data="{Binding IconGeometry}" Fill="{Binding IconColor}" Width="16" Height="16"
+                                              Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="120" SortMemberPath="Size"
+                                                ElementStyle="{StaticResource ResourceValueText}" />
+                            <DataGridTextColumn Header="Storage" Binding="{Binding StorageText}" Width="165" SortMemberPath="Storage"
+                                                ElementStyle="{StaticResource ResourceValueText}" />
+                            <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" Width="170" SortMemberPath="Modified"
+                                                ElementStyle="{StaticResource ResourceValueText}">
+                                <DataGridTextColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource ResourceGridCell}">
+                                    <Setter Property="ToolTip" Value="{Binding ModifiedToolTip}" />
+                                </Style></DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Indexed" Binding="{Binding IndexedText}" Width="170" SortMemberPath="Indexed"
+                                                ElementStyle="{StaticResource ResourceValueText}">
+                                <DataGridTextColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource ResourceGridCell}">
+                                    <Setter Property="ToolTip" Value="When this PAK resource was first indexed or last detected as changed" />
+                                </Style></DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Status" Binding="{Binding ChangeText}" Width="80" SortMemberPath="Change"
+                                                ElementStyle="{StaticResource ResourceValueText}">
+                                <DataGridTextColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource ResourceGridCell}">
+                                    <Setter Property="Foreground" Value="{Binding ChangeColor}" />
+                                    <Setter Property="ToolTip" Value="{Binding ChangeToolTip}" />
+                                </Style></DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <Border Grid.Row="5" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,6,0,0">
+            <TextBlock x:Name="StatusText" Foreground="{DynamicResource MutedBrush}" />
+        </Border>
+    </Grid>
+</Window>

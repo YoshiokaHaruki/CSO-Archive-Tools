@@ -1,0 +1,230 @@
+<Window x:Class="Csopak.Wpf.SettingsWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Settings" Width="660" Height="650" MinWidth="620"    MinHeight="620"
+            WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+            Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+            UseLayoutRounding="True" Closed="Window_Closed">
+    <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Controls/SettingsStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+        <Style x:Key="PromptButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="MinWidth" Value="94"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.75"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryPromptButton" TargetType="Button" BasedOn="{StaticResource PromptButton}">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style x:Key="MapInput" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource InputBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+                <Border x:Name="InputFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    <ScrollViewer x:Name="PART_ContentHost"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputFrame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="SaveButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="MinHeight" Value="29"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Shape" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shape" Property="Background" Value="{DynamicResource AccentHoverBrush}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Shape" Property="Opacity" Value="0.72"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Shape" Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Tag" Value="Accent"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+ <Grid Margin="24,20">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,20"/>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
+  <StackPanel>
+   <Grid Margin="0,0,0,16">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+    <TextBlock Text="Theme" VerticalAlignment="Center"/>
+    <ComboBox x:Name="ThemeChoice" Grid.Column="1" Height="30" SelectedIndex="0" SelectionChanged="ThemeChoice_Changed">
+     <ComboBoxItem Content="Auto"/><ComboBoxItem Content="Light"/><ComboBoxItem Content="Dark"/>
+    </ComboBox>
+   </Grid>
+   <Grid Margin="0,0,0,20">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock Text="File registration" VerticalAlignment="Center"/>
+    <Button Grid.Column="1" Content="File associations…" Click="Associations_Click" Style="{StaticResource PromptButton}"/>
+   </Grid>
+   <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0">
+    <StackPanel>
+     <TextBlock Text="Model processing" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <TextBlock Text="Extracted models are processed in order: split over-limit geometry, restore textures, then assign additive flags."
+                Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+      <CheckBox x:Name="AdditiveChoice" Content="Assign additive flags" VerticalContentAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+      <TextBlock Text="(?)" Foreground="{DynamicResource MutedBrush}" Margin="8,0,0,0"
+       ToolTip="Textures whose first three characters are $0a or $0b receive the additive flag. An underscore is not required. Texture names and existing flags are preserved."/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+      <CheckBox x:Name="SplitChoice" Content="Automatically split models exceeding GoldSrc limits" Foreground="{DynamicResource TextBrush}"/>
+      <TextBlock Text="(?)" Foreground="{DynamicResource MutedBrush}" Margin="8,0,0,0"
+       ToolTip="Split v10 model geometry into parts with at most 2048 vertices and normals. Parts render together; animations, UVs, materials and existing body selections are preserved. The original is kept if validation fails."/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+      <CheckBox x:Name="RestoreChoice" Content="Restore model textures" Foreground="{DynamicResource TextBrush}" Checked="Restore_Changed" Unchecked="Restore_Changed"/>
+      <TextBlock Text="(?)" Foreground="{DynamicResource MutedBrush}" Margin="8,0,0,0"
+       ToolTip="Restore 4×1 placeholder textures using model-textures.json. When automatic texture export is disabled, ask for confirmation with a model list."/>
+     </StackPanel>
+     <Border x:Name="TextureOptions" Visibility="Collapsed" Background="{DynamicResource PanelBrush}"
+             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14" Margin="22,0,0,0">
+      <StackPanel>
+       <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+        <TextBlock Text="JSON file status: "/><TextBlock x:Name="JsonStatus" FontWeight="SemiBold"/>
+       </StackPanel>
+       <Button x:Name="CatalogButton" Content="Download JSON" HorizontalAlignment="Left" Click="CatalogButton_Click"
+               Style="{StaticResource PromptButton}" ToolTipService.ShowOnDisabled="True"
+               ToolTip="Download model texture catalog from GitHub Gist."/>
+       <CheckBox x:Name="ExportChoice" Content="Automatically export required textures" Foreground="{DynamicResource TextBrush}" Margin="0,16,0,14"
+                 ToolTip="Extract the textures required by the selected models from the archives into a temporary folder."/>
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+        <TextBlock Text="Delete temporary textures after completion" VerticalAlignment="Center"
+                   ToolTip="Only textures created temporarily by the application. User-extracted texture folders will be preserved."/>
+        <ComboBox x:Name="CleanupChoice" Grid.Column="1" Height="28" SelectedIndex="0">
+         <ComboBoxItem Content="Ask"/><ComboBoxItem Content="Yes"/><ComboBoxItem Content="No"/>
+        </ComboBox>
+       </Grid>
+      </StackPanel>
+     </Border>
+     <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14" Margin="22,12,0,0">
+      <StackPanel>
+       <CheckBox x:Name="DdsConversionChoice" Content="Convert extracted DDS textures for Counter-Strike 1.6" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+       <Grid Margin="0,0,0,10">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+        <TextBlock Text="Output format" VerticalAlignment="Center"/>
+        <ComboBox x:Name="DdsFormatChoice" Grid.Column="1" Height="28" SelectedIndex="0">
+         <ComboBoxItem Content=".bmp"/><ComboBoxItem Content=".tga"/><ComboBoxItem Content=".bmp + .tga"/>
+        </ComboBox>
+       </Grid>
+       <CheckBox x:Name="KeepDdsChoice" Content="Keep original .dds file" Foreground="{DynamicResource TextBrush}" IsChecked="True"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </Border>
+   <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,20,0,0">
+    <StackPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+      <CheckBox x:Name="SkyboxResizeChoice" Content="Automatically resize skybox TGA files" Checked="SkyboxResize_Changed" Unchecked="SkyboxResize_Changed"/>
+      <TextBlock Text="(?)" Foreground="{DynamicResource MutedBrush}" Margin="8,0,0,0"
+                 ToolTip="Resize extracted .tga skyboxes in gfx/env/. Recommended size for GoldSrc: 256 x 256. Archives are not modified."/>
+     </StackPanel>
+     <StackPanel x:Name="SkyboxSizeOptions" Visibility="Collapsed" Orientation="Horizontal" Margin="22,0,0,18">
+      <TextBlock Text="New size:" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <TextBox x:Name="SkyboxWidth" Style="{StaticResource MapInput}" Width="80" MaxLength="4" ToolTip="Width in pixels (1–4096)"/>
+      <TextBlock Text="×" VerticalAlignment="Center" Margin="10,0"/>
+      <TextBox x:Name="SkyboxHeight" Style="{StaticResource MapInput}" Width="80" MaxLength="4" ToolTip="Height in pixels (1–4096)"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+   <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,8,0,0">
+    <StackPanel>
+     <CheckBox x:Name="MapChoice" Content="Extract maps with all required resources" FontWeight="SemiBold"
+               Foreground="{DynamicResource TextBrush}" Checked="Map_Changed" Unchecked="Map_Changed"/>
+     <Border x:Name="MapOptions" Visibility="Collapsed" Background="{DynamicResource PanelBrush}"
+             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14" Margin="22,12,0,0">
+      <StackPanel>
+       <TextBlock Text="Find WADs, skyboxes, models, sprites and sounds in all open archives. Prepare resources for Counter-Strike 1.6."
+                  TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/>
+       <CheckBox x:Name="MapPackChoice" Content="Build a separate map pack" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+       <TextBlock Text="Map pack folder (inside each extracted game folder)" Margin="0,0,0,4"/>
+       <TextBox x:Name="MapPackDirectory" Style="{StaticResource MapInput}" Margin="0,0,0,12" ToolTip="One subfolder per map. Original extracted files are preserved. Existing packs are not overwritten."/>
+       <TextBlock Text="Resource exclusion list (optional text file)" Margin="0,0,0,4"/>
+       <TextBox x:Name="MapExclusions" Style="{StaticResource MapInput}" Margin="0,0,0,12" ToolTip="One game-relative resource path per line. Relative paths are resolved beside the application. Leave empty to include all resources, including WADs."/>
+       <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+        <Button x:Name="MapExclusionsButton" Content="Download / update exclusion list" Click="MapExclusions_Click" Style="{StaticResource PromptButton}"/>
+        <TextBlock x:Name="MapExclusionsStatus" MaxWidth="220" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,0,0,0"/>
+       </StackPanel>
+       <Grid Margin="0,0,0,12">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+        <TextBlock Text="If resources are missing or invalid" VerticalAlignment="Center"/>
+        <ComboBox x:Name="MapErrors" Grid.Column="1" Height="28" SelectedIndex="1">
+         <ComboBoxItem Content="Build" ToolTip="Build an incomplete pack with an error report."/>
+         <ComboBoxItem Content="Ask" ToolTip="Ask before building an incomplete pack."/>
+         <ComboBoxItem Content="Skip" ToolTip="Skip incomplete packs."/>
+        </ComboBox>
+       </Grid>
+       <CheckBox x:Name="MapResChoice" Content="Create a .res file" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+       <CheckBox x:Name="MapListChoice" Content="Show resource list in the operation log" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+       <CheckBox x:Name="MapCheckChoice" Content="Check resource files (always enabled when building packs)" Foreground="{DynamicResource TextBrush}"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </Border>
+   <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,20,0,0">
+    <StackPanel>
+     <TextBlock Text="Project information" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <TextBlock Text="Authors, release history and third-party projects used by this application."
+                Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+     <StackPanel Orientation="Horizontal">
+      <Button Content="Author(s)" Click="Authors_Click" Style="{StaticResource PromptButton}" Margin="0,0,8,0"/>
+      <Button Content="Changelog" Click="Changelog_Click" Style="{StaticResource PromptButton}" Margin="0,0,8,0"/>
+      <Button Content="Used projects" Click="UsedProjects_Click" Style="{StaticResource PromptButton}"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Row="2" Margin="0,18,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="SaveError" TextWrapping="Wrap" Foreground="#E45B5B" Margin="0,0,12,0" VerticalAlignment="Center"/>
+   <Button Grid.Column="1" Content="Cancel" IsCancel="True" Style="{StaticResource PromptButton}" Margin="0,0,8,0"/>
+   <Button Grid.Column="2" Content="Save" IsDefault="True" Click="Save_Click" Style="{StaticResource SaveButton}"/>
+  </Grid>
+ </Grid>
+</Window>

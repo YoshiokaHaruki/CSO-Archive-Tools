@@ -1,0 +1,212 @@
+<Window x:Class="Csopak.Wpf.ProjectInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Project information" Width="720" Height="560" MinWidth="580" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Controls/SettingsStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            </Style>
+            <Style TargetType="Hyperlink">
+                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="TextDecorations" Value="Underline"/>
+            </Style>
+            <Style x:Key="ProjectInfoButton" TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="14,7"/>
+                <Setter Property="MinWidth" Value="94"/>
+                <Setter Property="MinHeight" Value="34"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Surface" Property="Opacity" Value="0.72"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Surface" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ProjectInfoPrimaryButton" TargetType="Button" BasedOn="{StaticResource ProjectInfoButton}">
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            </Style>
+            <Style TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="Padding" Value="12,7"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="TabSurface" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                    CornerRadius="4,4,0,0" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource SelectionBrush}"/>
+                                    <Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Panel.ZIndex" Value="1"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="TabSurface" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="TabControl">
+                <Setter Property="Background" Value="{DynamicResource WindowBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TabPanel x:Name="HeaderPanel" Grid.Row="0" IsItemsHost="True"
+                                          KeyboardNavigation.TabIndex="1"/>
+                                <Border Grid.Row="1" Background="{DynamicResource PanelBrush}"
+                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                        CornerRadius="0,4,4,4" Padding="0">
+                                    <ContentPresenter x:Name="PART_SelectedContentHost"
+                                                      ContentSource="SelectedContent"/>
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="WindowHeading" Text="Project information" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14"/>
+        <TabControl x:Name="InfoTabs" Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}">
+            <TabItem Header="Author(s)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="CSO Archive Tools" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="Application author and maintainer" FontWeight="SemiBold"/>
+                        <TextBlock Text="Oleg Deynega (GitHub: YoshiokaHaruki)" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                        <TextBlock Text="Repository" FontWeight="SemiBold"/>
+                        <TextBlock Margin="0,4,0,14"><Hyperlink NavigateUri="https://github.com/YoshiokaHaruki" RequestNavigate="Link_RequestNavigate">github.com/YoshiokaHaruki</Hyperlink></TextBlock>
+                        <TextBlock Text="The PAK, NAR, cipher and icon projects and their respective authors are listed under Used projects. The original Qt application is a separate project."
+                                   TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Changelog">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="2026-12-26 — Models and textures" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                            <Run FontWeight="SemiBold" Text="Model conversion. "/><Run Text="Fixed geometry, material assignments and UV coordinates in v2026 to v10 conversions. Improved vertex and normal checks and corrected known RGB palette issues in older models."/>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                            <Run FontWeight="SemiBold" Text="Texture restoration. "/><Run Text="Matching now checks the full placeholder name and texture dimensions. For lstrike models, the app can extract a DDS from the archive and embed it as an indexed texture even when the converted model names a BMP."/>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                            <Run FontWeight="SemiBold" Text="Texture catalog. "/><Run Text="Select Update JSON in Settings to get the revised mappings. The catalog builder now lists each 4×1 placeholder once per model and skips models/monster, models/player and models/boss."/>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                            <Run FontWeight="SemiBold" Text="DDS conversion. "/><Run Text="Added support for BC7 and BC5U textures. The completion message now reports conversion errors."/>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,16">
+                            <Run FontWeight="SemiBold" Text="Export progress. "/><Run Text="The progress bar and file counters now follow each stage of model, sprite and DDS conversion, TGA resizing and map resource collection."/>
+                        </TextBlock>
+                        <TextBlock Text="2026-12-15 — Resource search" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Text="Separate search terms with spaces to require all of them. For example, lightningmelee .mdl finds only MDL files whose paths contain lightningmelee."
+                                   TextWrapping="Wrap" Margin="0,0,0,16"/>
+                        <TextBlock Text="2026-12-14 — Project information" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Text="Added Author(s), Changelog and Used projects to Settings." TextWrapping="Wrap" Margin="0,0,0,16"/>
+                        <TextBlock Text="Earlier changes" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Text="2026-12-13 — Sprite v3-to-v2 conversion now builds a shared palette from all animation frames, composites transparency by texture mode, and pads odd frame dimensions.&#x0a;2026-11-23 — Added automatic skybox TGA resizing and refined map resource collection and error handling.&#x0a;Earlier releases — Added model texture restoration, GoldSrc geometry splitting, CSO model conversion, PAK/NAR indexing, resource change tracking and cancellable extraction."
+                                   TextWrapping="Wrap" xml:space="preserve"/>
+                        <TextBlock Text="Current release features" FontWeight="SemiBold" Margin="0,16,0,6"/>
+                        <TextBlock Text="Archive browsing and resource search; PAK/NAR extraction; cache indexing and change tracking; light, dark and automatic themes; optional model decryption and conversion; sprite v3 to v2 conversion; DDS conversion; model texture restoration and geometry splitting; map resource collection; skybox resizing; and framework-dependent and portable distributions."
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Margin="0,16,0,0"><Hyperlink NavigateUri="https://github.com/YoshiokaHaruki/CSO-Archive-Tools/commits/master" RequestNavigate="Link_RequestNavigate">View repository history</Hyperlink></TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Used projects">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Code, formats and tools" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="cso-pak — "/><Run Text="PAK format and SnowCipher reference implementation; adapted to C#. License: GPL-3.0."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://git.sr.ht/~leite/cso-pak" RequestNavigate="Link_RequestNavigate">git.sr.ht/~leite/cso-pak</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="NARTools / NARToolLib — "/><Run Text="NAR format parsing and ICE decryption reference; adapted for NAR resources and GoldSrc models. License: GPL-3.0-or-later."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/SmilexGamer/NARTools" RequestNavigate="Link_RequestNavigate">github.com/SmilexGamer/NARTools</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="BSPmanager — "/><Run Text="Reference for BSP dependency collection and map-pack workflows. The C# implementation here is independently written. License: GPL-3.0."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/atmega1337/BSPmanager" RequestNavigate="Link_RequestNavigate">github.com/atmega1337/BSPmanager</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="SmdCut — "/><Run Text="Reference for splitting model geometry; its code is not included. The GoldSrc MDL splitter is implemented in C#."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/sanalzio/SmdCut" RequestNavigate="Link_RequestNavigate">github.com/sanalzio/SmdCut</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="GoldSrc SDK — "/><Run Text="Format and engine behavior reference used while implementing GoldSrc model and texture processing; no SDK runtime code is distributed with this app."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/ValveSoftware/halflife" RequestNavigate="Link_RequestNavigate">github.com/ValveSoftware/halflife</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="Microsoft Fluent System Icons — "/><Run Text="Selected interface icons. License: MIT; upstream notices are included with the assets."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/microsoft/fluentui-system-icons" RequestNavigate="Link_RequestNavigate">github.com/microsoft/fluentui-system-icons</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap">
+                            <Run FontWeight="SemiBold" Text="SharpZipLib — "/><Run Text="BZip2 decompression for NAR directory data. License: MIT."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/icsharpcode/SharpZipLib" RequestNavigate="Link_RequestNavigate">github.com/icsharpcode/SharpZipLib</Hyperlink>
+                        </TextBlock>
+                        <TextBlock Text="License texts and third-party notices are included in the source repository." TextWrapping="Wrap"
+                                   Foreground="{DynamicResource MutedBrush}" Margin="0,16,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <Button Grid.Row="2" Content="Close" IsCancel="True" HorizontalAlignment="Right"
+                Style="{StaticResource ProjectInfoPrimaryButton}" MinWidth="90" Padding="12,6" Margin="0,14,0,0"/>
+    </Grid>
+</Window>
