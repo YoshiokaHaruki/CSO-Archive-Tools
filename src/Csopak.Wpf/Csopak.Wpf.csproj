@@ -20,7 +20,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(SelfContained)' != 'true'">
     <Content Include="Assets\csopak-gui.ico" Link="csopak-gui.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\artwork\csopak-gui-nar.ico" Link="csopak-gui-nar.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\csopak-gui-nar.ico" Link="csopak-gui-nar.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
