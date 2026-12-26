@@ -181,6 +181,12 @@
                             <Hyperlink NavigateUri="https://github.com/SmilexGamer/NARTools" RequestNavigate="Link_RequestNavigate">github.com/SmilexGamer/NARTools</Hyperlink>
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
+                            <Run FontWeight="SemiBold" Text="Vortigaunt by iQuit — "/><Run Text="Reference for SPR v3 to v2 conversion, shared animation palettes and transparency handling."/><LineBreak/>
+                            <Hyperlink NavigateUri="https://github.com/iQuitt/Vortigaunt" RequestNavigate="Link_RequestNavigate">github.com/iQuitt/Vortigaunt</Hyperlink>
+                            <Run Text=" · "/>
+                            <Hyperlink NavigateUri="https://github.com/iQuitt/Vortigaunt/blob/master/ADDITIONAL-TERMS.md" RequestNavigate="Link_RequestNavigate">GPL-3.0-only and additional terms</Hyperlink>
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12">
                             <Run FontWeight="SemiBold" Text="BSPmanager — "/><Run Text="Reference for BSP dependency collection and map-pack workflows. The C# implementation here is independently written. License: GPL-3.0."/><LineBreak/>
                             <Hyperlink NavigateUri="https://github.com/atmega1337/BSPmanager" RequestNavigate="Link_RequestNavigate">github.com/atmega1337/BSPmanager</Hyperlink>
                         </TextBlock>

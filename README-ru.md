@@ -114,6 +114,7 @@ dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSi
 
 **Проекты, использованные как справочные материалы**
 
+- [Vortigaunt](https://github.com/iQuitt/Vortigaunt) от [iQuit](https://github.com/iQuitt) послужил примером для конвертации SPR v3 в v2, построения общей палитры кадров и обработки прозрачности. См. [условия лицензии проекта](https://github.com/iQuitt/Vortigaunt/blob/master/ADDITIONAL-TERMS.md).
 - [BSPmanager от atmega1337](https://github.com/atmega1337/BSPmanager) послужил примером для поиска зависимостей карт, создания RES и настроек сборки паков. Обработка реализована самостоятельно на C#. Из проекта можно загрузить список исключений.
 - [SmdCut от sanalzio](https://github.com/sanalzio/SmdCut) послужил примером разделения геометрии. В приложении алгоритм реализован на C# и работает напрямую с MDL.
 - [Half-Life SDK от Valve](https://github.com/ValveSoftware/halflife) использован как справочник по форматам и ограничениям GoldSrc.

@@ -1,10 +1,10 @@
-# Сторонние проекты, код и ресурсы
+# Third-party notices and credits
 
-## Декодирование текстур DDS
+## DDS decoding
 
-Для декодирования блоков используется [BCnEncoder.Net 2.3.0](https://github.com/Nominom/BCnEncoder.NET) автора Nominom на условиях [Unlicense](https://unlicense.org/). Зависимость [CommunityToolkit.HighPerformance 8.4.0](https://github.com/CommunityToolkit/dotnet) распространяется по лицензии MIT. Оригинальный текст лицензии приведён ниже.
+[Nominom/BCnEncoder.NET 2.3.0](https://github.com/Nominom/BCnEncoder.NET) decodes block-compressed DDS images. Nominom releases the library under the [Unlicense](https://unlicense.org/).
 
-# .NET Community Toolkit
+Its dependency [CommunityToolkit.HighPerformance 8.4.0](https://github.com/CommunityToolkit/dotnet) is part of the .NET Community Toolkit. Its MIT license follows.
 
 Copyright © .NET Foundation and Contributors
 
@@ -20,26 +20,32 @@ THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## cso-pak
 
-Проект [leite/cso-pak](https://git.sr.ht/~leite/cso-pak) использован как источник реализации формата PAK и шифра SnowCipher. Реализация на C# перенесена и адаптирована из исходного кода проекта. Лицензия — GNU GPL v3.0; текст приведён в [COPYING](COPYING). Исходные уведомления об авторстве должны сохраняться при распространении соответствующего кода.
-
-## BSPmanager
-
-Проект [atmega1337/BSPmanager](https://github.com/atmega1337/BSPmanager) использован как ориентир для анализа зависимостей BSP, создания RES, сборки паков карт и набора настроек. Изученная ревизия: `ea5b235c99155f42f9302425a495b64568b25391`. Реализация обработки карт написана самостоятельно на C#; Python-код BSPmanager в приложение не включён.
-
-По действию пользователя приложение скачивает список исключений [backlistres.txt](https://raw.githubusercontent.com/atmega1337/BSPmanager/refs/heads/main/backlistres.txt) из этого репозитория. Лицензия репозитория BSPmanager — GNU GPL v3.0; см. [исходную лицензию](https://github.com/atmega1337/BSPmanager/blob/main/LICENSE) и [COPYING](COPYING).
+The C# PAK reader and SnowCipher implementation were ported and adapted from [leite/cso-pak](https://git.sr.ht/~leite/cso-pak). The original project is licensed under the [GNU GPL v3.0](https://www.gnu.org/licenses/gpl-3.0.html). Retain the original copyright notices when distributing the relevant code.
 
 ## NARTools / NARToolLib
 
-Copyright (c) 2010 Da_FileServer. Разбор каталога NAR, декодирование записей старого формата NAR и алгоритм расшифровки CSO GoldSrc-моделей на основе ICE адаптированы из [NARTools/NARToolLib](https://github.com/SmilexGamer/NARTools), репозиторий SmilexGamer. Целевой формат моделей в этом приложении — v10. Лицензия — GNU GPL v3.0 или более поздняя версия; см. [COPYING](COPYING).
+Copyright (c) 2010 Da_FileServer. NAR directory parsing, legacy NAR entry decoding and ICE-based handling of CSO GoldSrc models were adapted from [NARTools / NARToolLib](https://github.com/SmilexGamer/NARTools), hosted by SmilexGamer. CSO Archive Tools targets GoldSrc model version 10. License: [GNU GPL v3.0 or later](https://www.gnu.org/licenses/gpl-3.0.html).
 
 ## SharpZipLib
 
-SharpZipLib используется для распаковки BZip2-заголовков каталога NAR. Copyright (c) 2000–2023 SharpZipLib contributors. Лицензия — MIT; сведения о лицензии входят в пакет зависимости.
+[SharpZipLib](https://github.com/icsharpcode/SharpZipLib) decompresses BZip2 directory headers in NAR archives. Copyright (c) 2000–2023 SharpZipLib contributors. The package includes the MIT license.
 
 ## Microsoft Fluent System Icons
 
-Значки интерфейса взяты из [Microsoft Fluent System Icons](https://github.com/microsoft/fluentui-system-icons), ревизия `a347af95478f989038cccbf085978865264c048a`. Лицензия — MIT. Оригинальные уведомления сохранены в [LICENSE](src/Csopak.Wpf/Assets/Fluent/LICENSE) и [NOTICE](src/Csopak.Wpf/Assets/Fluent/NOTICE).
+The user interface uses SVG icons from [Microsoft Fluent System Icons](https://github.com/microsoft/fluentui-system-icons/tree/a347af95478f989038cccbf085978865264c048a). The source tree retains the original [MIT license](src/Csopak.Wpf/Assets/Fluent/LICENSE) and [notice](src/Csopak.Wpf/Assets/Fluent/NOTICE).
 
-## SmdCut — источник идеи разделения
+## Vortigaunt
 
-Скрипт [sanalzio/SmdCut](https://github.com/sanalzio/SmdCut) изучен как пример разделения геометрии на части. Его код не включён в приложение: GoldSrcModelSplitter реализован самостоятельно на C# и работает непосредственно с MDL. Подробности — в [описании разделения моделей](tools/model-splitting.ru.md).
+[Vortigaunt](https://github.com/iQuitt/Vortigaunt) by [iQuit](https://github.com/iQuitt) served as a reference for SPR v3 to v2 conversion, shared animation palettes and transparency handling. The [upstream sprite converter](https://github.com/iQuitt/Vortigaunt/blob/master/src/core/SpriteLoader.cpp) uses libimagequant. CSO Archive Tools builds its palette in C# using weighted median cut.
+
+Vortigaunt is licensed under [GNU GPL v3.0 only](https://github.com/iQuitt/Vortigaunt/blob/master/LICENSE) with [additional terms](https://github.com/iQuitt/Vortigaunt/blob/master/ADDITIONAL-TERMS.md).
+
+## BSPmanager
+
+[atmega1337/BSPmanager](https://github.com/atmega1337/BSPmanager/tree/ea5b235c99155f42f9302425a495b64568b25391) served as a reference for BSP dependency analysis, RES file generation, map packs and related settings. Map processing was implemented independently in C#. The application does not include BSPmanager's Python code.
+
+At the user's request, the application downloads the [resource exclusion list](https://raw.githubusercontent.com/atmega1337/BSPmanager/refs/heads/main/backlistres.txt) from BSPmanager. See the [upstream GNU GPL v3.0 license](https://github.com/atmega1337/BSPmanager/blob/main/LICENSE).
+
+## SmdCut
+
+[sanalzio/SmdCut](https://github.com/sanalzio/SmdCut) inspired the approach to splitting model geometry. CSO Archive Tools does not include SmdCut code. GoldSrcModelSplitter operates directly on MDL data and was implemented independently in C#.

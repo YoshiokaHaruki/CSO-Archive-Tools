@@ -114,6 +114,7 @@ The [WPF project](src/Csopak.Wpf/Csopak.Wpf.csproj) targets `net8.0-windows`. Ke
 
 **Implementation references**
 
+- [Vortigaunt](https://github.com/iQuitt/Vortigaunt) by [iQuit](https://github.com/iQuitt) informed SPR v3 to v2 conversion, shared animation palettes and transparency handling. See the [upstream license terms](https://github.com/iQuitt/Vortigaunt/blob/master/ADDITIONAL-TERMS.md).
 - [BSPmanager by atmega1337](https://github.com/atmega1337/BSPmanager) informed map dependency collection, RES creation and pack options. The C# implementation is independent. The optional exclusion list comes from this project.
 - [SmdCut by sanalzio](https://github.com/sanalzio/SmdCut) inspired geometry splitting. The application implements splitting directly in C# on MDL data.
 - [Valve's Half-Life SDK](https://github.com/ValveSoftware/halflife) served as a reference for GoldSrc formats and engine limits.
